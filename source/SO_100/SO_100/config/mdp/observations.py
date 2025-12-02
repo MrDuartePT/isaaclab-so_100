@@ -8,9 +8,10 @@ from __future__ import annotations
 import torch
 from typing import TYPE_CHECKING
 
-from isaaclab.assets import RigidObject
+from isaaclab.assets import RigidObject, DeformableObject
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils.math import subtract_frame_transforms
+from isaaclab.sensors import ContactSensorCfg
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
@@ -23,9 +24,28 @@ def object_position_in_robot_root_frame(
 ) -> torch.Tensor:
     """The position of the object in the robot's root frame."""
     robot: RigidObject = env.scene[robot_cfg.name]
-    object: RigidObject = env.scene[object_cfg.name]
+    object: RigidObject | DeformableObject = env.scene[object_cfg.name]
     object_pos_w = object.data.root_pos_w[:, :3]
     object_pos_b, _ = subtract_frame_transforms(
         robot.data.root_state_w[:, :3], robot.data.root_state_w[:, 3:7], object_pos_w
     )
     return object_pos_b
+
+def contact_forces(
+    env: "ManagerBasedRLEnv",
+    contact_sensor_cfg: SceneEntityCfg = SceneEntityCfg("robot_contact_force")
+) -> torch.Tensor:
+    """Return contact force as 2D tensor (1, 3). Always shape (1, 3)."""
+    try:
+        contact_sensor = env.scene[contact_sensor_cfg.name]
+        forces = contact_sensor.data.net_forces_w
+
+        if forces is None or forces.numel() == 0:
+            return torch.ones((env.num_envs, 3), dtype=torch.float32, device=env.device)
+
+        forces = forces.view(-1, 3).sum(dim=0, keepdim=True)
+        return forces.to(dtype=torch.float32, device=env.device)
+
+    except Exception:
+        # fallback at init
+        return torch.ones((env.num_envs, 3), dtype=torch.float32, device=env.device)

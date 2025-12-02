@@ -23,10 +23,9 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.utils import configclass
-from ament_index_python.packages import get_package_share_directory
 
 from SO_100.config.so_101_base_env import SO101BaseEnvCfg
-from SO_100.config.so_101_cfg import SO101_CFG, SO101_RGB_SENSOR, SO101_DEPTH_SENSOR # isort: skip
+from SO_100.config.so_101_cfg import SO101_CFG, SO101_RGB_SENSOR, SO101_DEPTH_SENSOR, CAMERA_MOUNT_RGB_SENSOR # isort: skip
 
 from SO_100.config import mdp
 from . import mdp
@@ -128,8 +127,9 @@ class SO101CubeLiftEnvCfg(SO101LiftEnvCfg):
             _robot_cfg.init_state = ArticulationCfg.InitialStateCfg()
         self.scene.robot = _robot_cfg
 
-        self.scene.robot_rgb = dataclasses.replace(SO101_RGB_SENSOR, prim_path="{ENV_REGEX_NS}/Robot/gripper/camera_bottom_screw_frame/camera_link/Camera_RGB")
-        self.scene.robot_depth = dataclasses.replace(SO101_DEPTH_SENSOR, prim_path="{ENV_REGEX_NS}/Robot/gripper/camera_bottom_screw_frame/camera_link/Camera_Depth")
+#        self.scene.robot_rgb = dataclasses.replace(SO101_RGB_SENSOR, prim_path="{ENV_REGEX_NS}/Robot/gripper/gripper_camera_mount/camera_bottom_screw_frame/camera_link/camera_color_frame/camera_color_optical_frame/Camera_RGB")
+#        self.scene.robot_depth = dataclasses.replace(SO101_DEPTH_SENSOR, prim_path="{ENV_REGEX_NS}/Robot/gripper/gripper_camera_mount/camera_bottom_screw_frame/camera_link/camera_depth_frame/camera_depth_optical_frame/Camera_Depth")
+#        self.scene.robot_mount_rgb = dataclasses.replace(CAMERA_MOUNT_RGB_SENSOR, prim_path="{ENV_REGEX_NS}/Robot/base/robot_mount/innomaker_cam_link/innomaker_optical_frame/innomaker_RGB")
 
         # Set actions for the specific robot type (SO100)
         self.actions.arm_action = mdp.JointPositionActionCfg(
@@ -155,7 +155,7 @@ class SO101CubeLiftEnvCfg(SO101LiftEnvCfg):
         # Set Cube as object
         self.scene.object = RigidObjectCfg(
             prim_path="{ENV_REGEX_NS}/Object",
-            init_state=RigidObjectCfg.InitialStateCfg(pos=(0.2, 0.0, 0.015), rot=(1.0, 0.0, 0.0, 0.0)),
+            init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, -0.2, 0.015), rot=(1.0, 0.0, 0.0, 0.0)),
             spawn=UsdFileCfg(
                 usd_path=f"{ISAAC_NUCLEUS_DIR}/Props/Blocks/DexCube/dex_cube_instanceable.usd",
                 scale=(0.3, 0.3, 0.3),
@@ -187,7 +187,7 @@ class SO101CubeLiftEnvCfg(SO101LiftEnvCfg):
             # prim_path="{ENV_REGEX_NS}/Robot/SO_100/SO_5DOF_ARM100_05d_SLDASM/Base",
             # Updated path for the new USD structure
             prim_path="{ENV_REGEX_NS}/Robot/base",
-            debug_vis=True,  # Enable visualization
+            debug_vis=False,  # Enable visualization
             visualizer_cfg=marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(
@@ -217,7 +217,7 @@ class SO101CubeLiftEnvCfg(SO101LiftEnvCfg):
         
         self.scene.marker = FrameTransformerCfg(
             prim_path="{ENV_REGEX_NS}/Object",
-            debug_vis=True,
+            debug_vis=False,
             visualizer_cfg=cube_marker_cfg,
             target_frames=[
                 FrameTransformerCfg.FrameCfg(

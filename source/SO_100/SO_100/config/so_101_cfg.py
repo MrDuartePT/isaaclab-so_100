@@ -15,15 +15,16 @@ import os
 import math
 
 import numpy as np
-from ament_index_python.packages import get_package_share_directory
+#from ament_index_python.packages import get_package_share_directory
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets.articulation import ArticulationCfg
-from isaaclab.sensors import CameraCfg
+from isaaclab.sensors import CameraCfg, ContactSensorCfg
 
 
-usd_package = get_package_share_directory("so101_description")
-SO101_USD_PATH=os.path.join(usd_package, "urdf", "so101.usd")
+#usd_package = get_package_share_directory("so101_description")
+#SO101_USD_PATH=os.path.join(usd_package, "urdf", "isaacsim", "so101_cm_ohc.usd")
+SO101_USD_PATH="/workspaces/ros2-rob-trsa-template/so101_ws/src/so101_description/urdf/isaacsim/so101.usd"
 
 ##
 # Configuration
@@ -32,7 +33,7 @@ SO101_USD_PATH=os.path.join(usd_package, "urdf", "so101.usd")
 SO101_CFG = ArticulationCfg(
     spawn=sim_utils.UsdFileCfg(
         usd_path=SO101_USD_PATH,
-        activate_contact_sensors=False,  # Adjust based on need
+        activate_contact_sensors=True,  # Adjust based on need
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,
             max_depenetration_velocity=5.0,
@@ -113,15 +114,18 @@ SO101_CFG = ArticulationCfg(
 # Depth camera
 SO101_DEPTH_SENSOR = CameraCfg(
     update_period=1 / 30,
-    width=1920,
+    width=1280,
     height=720,
     spawn=sim_utils.PinholeCameraCfg(
-        focal_length=1.41,
-        focus_distance=400.0
+        focal_length=0.188,
+        focus_distance=1.22,
+        horizontal_aperture=0.261,
+        vertical_aperture=0.146,
+        clipping_range=(0.01, 1000000),
     ),
     offset=CameraCfg.OffsetCfg(
-        pos=(0.0, -0.01694, 0.00084),
-        rot=(0.7071, 0, 0.7071, 0.0),
+        pos=(0.0, 0.0, 0.0),
+        rot=(0.7071, 0.0, 0.0, 0.0)
     ),
 )
 
@@ -131,16 +135,40 @@ SO101_RGB_SENSOR = CameraCfg(
     width=1920,
     height=1080,
     spawn=sim_utils.PinholeCameraCfg(
-        focal_length=1.94,
-        focus_distance=100.0,
-        horizontal_aperture=2.688,
-        vertical_aperture=1.512,
-        clipping_range=(0.05, 1.0e5),
+        focal_length=0.188,
+        focus_distance=1.22,
+        horizontal_aperture=0.261,
+        vertical_aperture=0.146,
+        clipping_range=(0.01, 1000000),
     ),
     offset=CameraCfg.OffsetCfg(
-        pos=(0.0, -0.01816, 0.0009),
-        rot=(0.7071, 0, 0.7071, 0.0),
+        pos=(0.0, 0.0, 0.0),
+        rot=(0.7071, 0.0, 0.0, 0.0)
     ),
+)
+# Datasheet: https://github.com/INNO-MAKER/U20CAM-1080P-S1/blob/main/U20CAM-1080P-S1%20UserManual-v1.1.pdf
+CAMERA_MOUNT_RGB_SENSOR = CameraCfg(
+    update_period=1/30,
+    width=1920,
+    height=1080,
+    spawn=sim_utils.PinholeCameraCfg(
+        f_stop=2.3,
+        focal_length=0.280,
+        focus_distance=0.17,
+        horizontal_aperture=0.743,
+        vertical_aperture=4.2,
+        clipping_range=(0.05, 1000),
+    ),
+    offset=CameraCfg.OffsetCfg(
+        pos=(0.0, 0.0, 0.0),
+        rot=(0.7071, 0.7071, 0.0, 0.0)
+    ),
+)
+
+SO101_GRIPPER_CONTACT_FORCES = ContactSensorCfg(
+    update_period=0.0,
+    history_length=6,
+    debug_vis=True,
 )
 
 """Configuration of SO101 robot arm."""
